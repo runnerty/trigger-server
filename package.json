@@ -1,6 +1,6 @@
 {
   "name": "@runnerty/trigger-server",
-  "version": "4.0.0",
+  "version": "4.0.0-alpha.0",
   "description": "Runnerty module: Trigger Server",
   "author": "Runnerty Tech",
   "license": "MIT",
