@@ -12,6 +12,24 @@
         "type": {
           "type": "string",
           "pattern": "@runnerty-trigger-server"
+        },
+        "server": {
+          "description": "The server of the trigger for every chain that uses it: the plan can give the rest (or replace it).",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The id of the server of the config (general.servers) that receives the requests.",
+              "type": "string"
+            },
+            "path": {
+              "description": "The path of the route, after the endpoint of the server (\"/test\"; \"/\" without it).",
+              "type": "string"
+            },
+            "method": {
+              "description": "The HTTP method of the route (get, post, put, patch, delete..., in any case), or all for every method.",
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -23,9 +41,86 @@
           "type": "string"
         },
         "server": {
-          "type": "object"
+          "description": "The route of a server of Runnerty that starts the chain: a request to it starts the chain with its body and its query as custom values.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The id of the server of the config (general.servers) that receives the requests.",
+              "type": "string"
+            },
+            "path": {
+              "description": "The path of the route, after the endpoint of the server (\"/test\"; \"/\" without it).",
+              "type": "string"
+            },
+            "method": {
+              "description": "The HTTP method of the route (get, post, put, patch, delete..., in any case), or all for every method.",
+              "type": "string"
+            }
+          }
+        },
+        "calendars": {
+          "description": "The calendars that decide whether a request starts the chain (the request is answered all the same).",
+          "type": "object",
+          "properties": {
+            "allow": {
+              "type": "string"
+            },
+            "disallow": {
+              "type": "string"
+            }
+          }
         }
-      }
+      },
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "properties": {
+                "server": {
+                  "required": ["id"]
+                }
+              }
+            },
+            {
+              "required": ["config"],
+              "properties": {
+                "config": {
+                  "required": ["server"],
+                  "properties": {
+                    "server": {
+                      "required": ["id"]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "properties": {
+                "server": {
+                  "required": ["method"]
+                }
+              }
+            },
+            {
+              "required": ["config"],
+              "properties": {
+                "config": {
+                  "required": ["server"],
+                  "properties": {
+                    "server": {
+                      "required": ["method"]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   }
 }

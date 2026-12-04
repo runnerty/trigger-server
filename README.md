@@ -112,6 +112,18 @@ We can make use of the values through the "get values" function:
  @GV(MY_VALUE_ONE) / @GV(MY_VALUE_TWO) / @GV(my_query_value)
 ```
 
+The body is a JSON object (`Content-Type: application/json`) or a form (`application/x-www-form-urlencoded`); a value of the query replaces the one of the body with the same name. The body can be as large as the `limit_req` of the server (`"1mb"`; 100 kB without it): a larger one is answered with 413, and a body that is not JSON with 400. A JSON body that is not an object (a list, `[1, 2]`) is answered with 400 too, `{ "error": "..." }`, and the chain is not started: the custom values are an object.
+
+Values whose name is one of the values of Runnerty (`CHAIN_ID`, `PROCESS_...`) or of a global value of the config are not taken: they cannot replace those values (Runnerty leaves them out, and logs it).
+
+#### The response
+
+The request is answered as soon as it is accepted, before it is known whether the chain starts: `200`, with an empty body. A calendar of the trigger (`calendars`) that excludes the date, or a chain that is already running and does not start again (`ignore_on_concurrence`), get the same answer, and the chain is not started. So a `200` says that the request arrived, not that the chain ran.
+
+#### The route
+
+`server.id` is the id of a server of the config (`general.servers`), `server.path` the path after its `endpoint` (`/` without it) and `server.method` the HTTP method (`get`, `post`, `put`...) or `all`. A trigger whose method is not one is not started, with an error that names its chain; and two chains on the same method and path of a server are refused: the second one is not started, with an error that names both.
+
 Examples of `api-key` authentication:
 
 ```
