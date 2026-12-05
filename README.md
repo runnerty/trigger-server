@@ -120,6 +120,8 @@ Values whose name is one of the values of Runnerty (`CHAIN_ID`, `PROCESS_...`) o
 
 The request is answered as soon as it is accepted, before it is known whether the chain starts: `200`, with an empty body. A calendar of the trigger (`calendars`) that excludes the date, or a chain that is already running and does not start again (`ignore_on_concurrence`), get the same answer, and the chain is not started. So a `200` says that the request arrived, not that the chain ran.
 
+With the durable scheduler of Runnerty 4 (`general.scheduler`), the request is answered once its execution is registered: if it cannot be registered (a full disk, a registry that cannot be written), it is answered `503`, `{ "error": "..." }`, nothing starts, and the sender can send it again.
+
 #### The route
 
 `server.id` is the id of a server of the config (`general.servers`), `server.path` the path after its `endpoint` (`/` without it) and `server.method` the HTTP method (`get`, `post`, `put`...) or `all`. A trigger whose method is not one is not started, with an error that names its chain; and two chains on the same method and path of a server are refused: the second one is not started, with an error that names both.
