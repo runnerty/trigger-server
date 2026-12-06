@@ -126,6 +126,16 @@ With the durable scheduler of Runnerty 4 (`general.scheduler`), the request is a
 
 `server.id` is the id of a server of the config (`general.servers`), `server.path` the path after its `endpoint` (`/` without it) and `server.method` the HTTP method (`get`, `post`, `put`...) or `all`. A trigger whose method is not one is not started, with an error that names its chain; and two chains on the same method and path of a server are refused: the second one is not started, with an error that names both.
 
+The path follows the syntax of Express 5 (Runnerty 4), which changed from that of Express 4 (Runnerty 3):
+
+| Runnerty 3 (Express 4) | Runnerty 4 (Express 5)                                     |
+| ---------------------- | ---------------------------------------------------------- |
+| `/files/*`             | `/files/*path` (or `/files{/*path}` to match `/files` too) |
+| `/items/:id?`          | `/items{/:id}`                                             |
+| `/items/:id(\d+)`      | `/items/:id` (any value of that part)                      |
+
+`runnerty validate` reports a path that is not valid, and Runnerty does not start with one: the error names the chain and says how to write it. The query is read as in Runnerty 3: `?a[b]=1` is the value `a` with `{ "b": "1" }`, and a repeated name is a list. The `api_key` of the query is not a value of the chain.
+
 Examples of `api-key` authentication:
 
 ```
