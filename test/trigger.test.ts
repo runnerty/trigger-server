@@ -5,7 +5,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 // (a devDependency: it is only used by these tests, to check params as Runnerty does)
-import Ajv = require('ajv');
+import Ajv from 'ajv';
 import type { TriggerArgs } from '@runnerty/module-core';
 import TriggerServer = require('../src/index');
 
@@ -204,7 +204,9 @@ describe('requests to the server', () => {
 
 describe('schema', () => {
   const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'schema.json'), 'utf8'));
-  const validate = new Ajv({ allErrors: true }).compile(schema.definitions.params);
+  const validate = new Ajv({ strict: false, allErrors: true, allowUnionTypes: true }).compile(
+    schema.definitions.params
+  );
   // (Runnerty checks the params with the config of the trigger and its type in them)
   const valid = (params: Record<string, unknown>, config: Record<string, unknown> = {}): boolean =>
     validate({
