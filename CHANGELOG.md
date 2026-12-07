@@ -4,6 +4,7 @@
 
 Version for Runnerty 4.
 
+- **Node.js 24.15.0 or later** (`^24.15.0 || >=26.0.0`), as Runnerty 4: the package declares it in `engines`, so npm warns when it is installed on an older Node.
 - **`@runnerty/module-core` 4** (interpreter 4): its params are interpreted with `@runnerty/interpreter-core` 4. The expressions keep their meaning; a param that is only an expression keeps the type of its result (`"@ADD(2,3)"` is the number `5`).
 - **Written in TypeScript.** The package is compiled to CommonJS (`dist/`) and published with its declarations. It needs Runnerty 4, which loads a module by the `main` of its package.
 - It has tests now (`npm test`).
