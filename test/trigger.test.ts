@@ -48,7 +48,10 @@ describe('trigger server', () => {
     assert.equal(queued.length, 0);
     const error = logs.find(entry => entry[0] === 'error');
     assert.ok(error, 'the error was not logged');
-    assert.match(String(error[1]), /startChain error \(triggerServer\)/);
+    assert.match(
+      String(error[1]),
+      /Chain CHAIN not started: its calendars cannot be checked: Error: calendar not loaded/
+    );
   });
 });
 
@@ -189,11 +192,15 @@ describe('requests to the server', () => {
     }
   });
 
-  it('a calendar that excludes the date gets the same answer, and the chain is not started', async () => {
+  it('a calendar that excludes the date is answered 409, and the chain is not started', async () => {
     const { servers, port, close } = await runnertyServer();
     try {
       const { queued } = await started(servers, { calendars: { allow: 'workdays' } }, () => false);
-      assert.deepEqual(await request(port, '/test', '{"n":1}'), { status: 200, body: '' });
+      // (it was answered 200, as a chain that started: module-core 4 says that it did not)
+      assert.deepEqual(await request(port, '/test', '{"n":1}'), {
+        status: 409,
+        body: JSON.stringify({ error: 'The chain CHAIN has not been started: its calendars exclude this date.' })
+      });
       await new Promise(resolve => setTimeout(resolve, 20));
       assert.equal(queued.length, 0);
     } finally {

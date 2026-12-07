@@ -118,9 +118,11 @@ Values whose name is one of the values of Runnerty (`CHAIN_ID`, `PROCESS_...`) o
 
 #### The response
 
-The request is answered as soon as it is accepted, before it is known whether the chain starts: `200`, with an empty body. A calendar of the trigger (`calendars`) that excludes the date, or a chain that is already running and does not start again (`ignore_on_concurrence`), get the same answer, and the chain is not started. So a `200` says that the request arrived, not that the chain ran.
+The request is answered once the chain is queued: `200`, with an empty body. A `200` says that the chain was queued, not that it ran or ended well. When the chain is not started, the answer says why, as `{ "error": "..." }`, and the sender can tell it from a `200`:
 
-With the durable scheduler of Runnerty 4 (`general.scheduler`), the request is answered once its execution is registered: if it cannot be registered (a full disk, a registry that cannot be written), it is answered `503`, `{ "error": "..." }`, nothing starts, and the sender can send it again.
+- `409`: a calendar of the trigger (`calendars`) excludes the date, or the chain is not queued (it is already running and does not start again, `ignore_on_concurrence`, or Runnerty is stopping).
+- `500`: the calendars cannot be checked, or the chain cannot be queued.
+- `503`: with the durable scheduler of Runnerty 4 (`general.scheduler`), the execution cannot be registered (a full disk, a registry that cannot be written): nothing starts, and the sender can send it again.
 
 #### The route
 
